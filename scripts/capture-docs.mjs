@@ -9,12 +9,14 @@
 //   npm run dev            # or: npx vite --port 5173
 //   npm run docs:shots     # or: node scripts/capture-docs.mjs [baseUrl]
 //
-// Requires the ZYN sample assets in public/ (zyn-test.glb + the three PSDs) —
-// they're gitignored; copy them in before running.
+// The pictures show a sample stage of our own, built first by docs-scene/build.mjs.
+// The help page has its own copy of them: cp docs/img/*.png public/help/img/
 
+import './docs-scene/build.mjs'
 import { spawn } from 'node:child_process'
-import { mkdirSync, writeFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 
 const BASE = process.argv[2] || 'http://127.0.0.1:5173'
 // The interactive tool lives at /app/ (root is the static marketing site).
@@ -26,19 +28,32 @@ mkdirSync(OUT, { recursive: true })
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
+// Once src/ is edited under a running dev server, the app gets its store as
+// store.ts?t=…, and the steps below would change a second store nobody sees:
+// pictures without their toast or handles, and no error.
+const appSource = await fetch(`${BASE}/src/app/App.tsx`).then((r) => r.text())
+if (appSource.includes('/state/store.ts?t=')) {
+  throw new Error('src/ was edited since the dev server started: restart it, then run this again')
+}
+
 // ---- boot a VISIBLE chrome with a debugging port -----------------------------
 // Not headless: this machine renders WebGL blank under headless SwiftShader, so we
 // use a real-GPU visible window (own profile, won't touch the user's Chrome) and
 // capture via CDP Page.captureScreenshot, which composites DOM + WebGL correctly.
+// The profile is new on every run: the app remembers its layout (docked or not).
+const PROFILE = mkdtempSync(join(tmpdir(), 'uvstudio-capture-'))
 const chrome = spawn(
   CHROME,
   [
     `--remote-debugging-port=${PORT}`,
     '--remote-allow-origins=*',
-    '--user-data-dir=/tmp/uvstudio-capture-profile',
+    `--user-data-dir=${PROFILE}`,
     '--window-size=1440,940',
     '--force-device-scale-factor=2',
     '--hide-scrollbars',
+    '--force-color-profile=srgb', // the same colours whatever the monitor
+    '--disable-backgrounding-occluded-windows', // keep drawing behind other windows
+    '--disable-renderer-backgrounding',
     '--no-first-run',
     '--no-default-browser-check',
     'about:blank',
@@ -141,6 +156,15 @@ async function capture(name, { url, readyExpr, extra, clipSelector, clipRect, pa
   console.log(`  ✓ ${name}.png${clip ? ' (close-up)' : ''}`)
 }
 
+// ---- where the 3D camera stands and looks (x,y,z,x,y,z), per shape of its pane:
+// every screen in view, clear of the toolbars and of the floating window --------
+const CAM = {
+  main: '10.37,9.49,19.79,-1.75,1.61,-1.21', // the big pane, with the 2D map floating on it
+  floating: '11.84,9.18,14.2,1.61,2.53,-3.51', // the floating window
+  docked: '12.37,10.5,18.9,1.66,1.61,-3.05', // the left side of the split
+  narrow: '10.67,14.83,22.41,0.57,1.67,-2.59', // the right side of the split
+}
+
 // ---- shared JS snippets ---------------------------------------------------
 const selectFloor = `(async () => {
   const s = (await import('/src/state/store.ts')).useStore
@@ -159,22 +183,22 @@ await capture('import-dialog', { url: `${APP}/?shot=import` })
 await capture('wizard', {
   url: `${APP}/?shot=wizard`,
   // expand one screen's media picker so the thumbnail list is visible
-  extra: `[...document.querySelectorAll('li .row-lift')].find(r => r.textContent.includes('WALL_SCREEN_03'))?.click()`,
+  extra: `[...document.querySelectorAll('li .row-lift')].find(r => r.textContent.includes('CENTER_SCREEN'))?.click()`,
 })
 // NB: the ?shot loader ghosts reference geometry to 35% for every scene shot,
 // so venue3d/workspace/docked all show the translucent-walls look.
-await capture('workspace', { url: `${APP}/?shot=zyn` })
-await capture('venue3d', { url: `${APP}/?shot=zyn&view=3d` }) // also the marketing/README hero
+await capture('workspace', { url: `${APP}/?shot=stage&cam=${CAM.floating}` })
+await capture('venue3d', { url: `${APP}/?shot=stage&view=3d&cam=${CAM.main}` }) // also the marketing/README hero
 // docked split view — click the floating window's "Dock" button
 await capture('docked', {
-  url: `${APP}/?shot=zyn`,
+  url: `${APP}/?shot=stage&cam=${CAM.docked}`,
   extra: `document.querySelector('[title^="Dock"]')?.click()`,
 })
 
-// ---- 2. 3D view modes: close-ups of the 3D pane only -----------------------
+// ---- 2. 3D view modes: close-ups of the 3D pane only (still docked) --------
 const view3dPane = `document.querySelector('[title*="Checker"]')?.closest('.relative.h-full.w-full')`
 await capture('view-checker', {
-  url: `${APP}/?shot=zyn&view=3d`,
+  url: `${APP}/?shot=stage&view=3d&cam=${CAM.narrow}`,
   extra: `document.querySelector('[title*="Checker"]')?.click()`,
   clipSelector: view3dPane,
   pad: 4,
@@ -187,7 +211,7 @@ await capture('view-distortion', {
 
 // ---- 3. free transform: gizmo on a selected screen -------------------------
 await capture('free-transform', {
-  url: `${APP}/?shot=zyn`,
+  url: `${APP}/?shot=stage&cam=${CAM.docked}`,
   extra: `(async () => {
     const s = (await import('/src/state/store.ts')).useStore
     s.getState().selectObject('FLOOR_SCREEN')
@@ -221,6 +245,7 @@ await capture('reference-geometry', {
 await capture('automap-toast', {
   extra: `(async () => {
     const s = (await import('/src/state/store.ts')).useStore
+    s.getState().setEditMode('object') // the transform handles were for no. 3
     s.getState().runMapping({ announce: true })
     await new Promise(r => setTimeout(r, 350))
   })()`,
@@ -233,7 +258,7 @@ await capture('toasts', {
   extra: `(async () => {
     const s = (await import('/src/state/store.ts')).useStore
     s.getState().pushToast('good', 'Cinema 4D applied UVs to 6 objects')
-    s.getState().pushToast('warn', "Blender applied 4 objects — couldn't find: WALL_SCREEN_04, PILLAR_B")
+    s.getState().pushToast('warn', "Blender applied 4 objects — couldn't find: LEFT_SCREEN, RIGHT_SCREEN")
     s.getState().pushToast('bad', 'Send failed — check the link folder in Preferences')
     await new Promise(r => setTimeout(r, 200))
   })()`,
@@ -243,7 +268,7 @@ await capture('toasts', {
 
 // ---- 9. source-aware action button: Export vs Send back --------------------
 await capture('export-button', {
-  url: `${APP}/?shot=zyn`,
+  url: `${APP}/?shot=stage`,
   clipSelector: `document.querySelector('header')`,
   pad: 0,
 })
@@ -288,5 +313,7 @@ await capture('preferences-blender', {
 
 ws.close()
 chrome.kill()
+await new Promise((r) => chrome.once('exit', r))
+rmSync(PROFILE, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
 console.log('done → docs/img/')
 process.exit(0)

@@ -87,7 +87,7 @@ npm run typecheck    # tsc
 
 npm run tauri:dev    # desktop app (needs Rust — https://rustup.rs)
 npm run tauri:build  # → installers in src-tauri/target/release/bundle/
-npm run docs:shots   # regenerate docs/img/*.png (needs a running dev server)
+npm run docs:shots   # regenerate docs/img/*.png from the sample stage (needs a running dev server)
 ```
 
 > This is a small multi-page build: `/` is the static marketing site

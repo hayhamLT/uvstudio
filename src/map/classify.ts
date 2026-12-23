@@ -50,8 +50,8 @@ export function isNamedScreen(name: string, extraKeywords: string[] = []): boole
 
 /** Split an object name into words: on separators (_ - . space), camelCase, and
  *  letter↔digit boundaries, dropping single chars and pure numbers
- *  ("WALL_SCREEN_01" → WALL, SCREEN; "VideoWall" → Video, Wall;
- *  "Outside1" → Outside). */
+ *  ("SIDE_SCREEN_01" → SIDE, SCREEN; "VideoWall" → Video, Wall;
+ *  "Truss2" → Truss). */
 export function tokenize(name: string): string[] {
   return name
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2') // camelCase

@@ -3,7 +3,7 @@ import { isNamedScreen, tokenize, commonWords } from './classify'
 
 describe('isNamedScreen', () => {
   it('matches the built-in words with no extra keywords', () => {
-    expect(isNamedScreen('WALL_SCREEN_01')).toBe(true)
+    expect(isNamedScreen('SIDE_SCREEN_01')).toBe(true)
     expect(isNamedScreen('LED_WALL_2')).toBe(true)
     expect(isNamedScreen('Truss_Support_04')).toBe(false)
   })
@@ -32,10 +32,10 @@ describe('isNamedScreen', () => {
 
 describe('tokenize', () => {
   it('splits on separators, camelCase, and letter↔digit boundaries', () => {
-    expect(tokenize('WALL_SCREEN_01')).toEqual(['WALL', 'SCREEN'])
+    expect(tokenize('SIDE_SCREEN_01')).toEqual(['SIDE', 'SCREEN'])
     expect(tokenize('VideoWall')).toEqual(['Video', 'Wall'])
-    expect(tokenize('Wall_Outside1')).toEqual(['Wall', 'Outside'])
-    expect(tokenize('Pillar-Outside.02')).toEqual(['Pillar', 'Outside'])
+    expect(tokenize('Truss_Front1')).toEqual(['Truss', 'Front'])
+    expect(tokenize('Stage-Stairs.02')).toEqual(['Stage', 'Stairs'])
   })
 
   it('drops single characters and pure numbers', () => {
@@ -47,21 +47,21 @@ describe('commonWords', () => {
   it('surfaces words shared across ≥2 objects, counted once per object, sorted by frequency', () => {
     const names = [
       'FLOOR_SCREEN',
-      'PILLAR_SCREEN',
-      'WALL_SCREEN_01',
-      'WALL_SCREEN_02',
-      'Floor_Outside',
-      'Pillar_Outside',
-      'Cloner', // unique — no shared word
+      'CENTER_SCREEN',
+      'SIDE_SCREEN_01',
+      'SIDE_SCREEN_02',
+      'Floor_Frame',
+      'Center_Frame',
+      'Chairs', // unique — no shared word
     ]
     const words = commonWords(names)
     const asObj = Object.fromEntries(words.map((w) => [w.label.toLowerCase(), w.count]))
-    expect(asObj.screen).toBe(4) // FLOOR, PILLAR, WALL_01, WALL_02
-    expect(asObj.wall).toBe(2)
-    expect(asObj.floor).toBe(2) // FLOOR_SCREEN + Floor_Outside
-    expect(asObj.outside).toBe(2)
-    expect(asObj.pillar).toBe(2)
-    expect(asObj.cloner).toBeUndefined() // appears once → not shared
+    expect(asObj.screen).toBe(4) // FLOOR, CENTER, SIDE_01, SIDE_02
+    expect(asObj.side).toBe(2)
+    expect(asObj.floor).toBe(2) // FLOOR_SCREEN + Floor_Frame
+    expect(asObj.frame).toBe(2)
+    expect(asObj.center).toBe(2)
+    expect(asObj.chairs).toBeUndefined() // appears once → not shared
     // frequency-sorted: screen (4) first
     expect(words[0].label.toLowerCase()).toBe('screen')
   })

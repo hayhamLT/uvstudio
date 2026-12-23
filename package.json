@@ -15,6 +15,7 @@
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
     "make-icon": "node scripts/make-icon.mjs",
+    "docs:scene": "node scripts/docs-scene/build.mjs",
     "docs:shots": "node scripts/capture-docs.mjs"
   },
   "dependencies": {
