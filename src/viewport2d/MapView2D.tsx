@@ -132,7 +132,7 @@ function Scene({
   // its UVs, taken RAW (no wrap/clamp) so the box can be dragged anywhere — even
   // out past the edges, just like a free object. Stored PSD-norm (image y-down);
   // the box renderer applies the 1-y flip. Screens that use their WHOLE texture
-  // (FLOOR, PILLAR…) still get a box around the full image so you can see the UVs.
+  // (an image of their own) still get a box around it so you can see the UVs.
   const markerRect = useMemo<SrcRect | null>(() => {
     if (!layeredMode || !selectedObject) return null
     let u0 = Infinity,

@@ -71,7 +71,7 @@ set, otherwise the chunk/media pixel size) two ways:
 
   ```json
   { "v": 1, "app": "UV Studio", "kind": "screen-map",
-    "screens": [ { "name": "WALL_SCREEN_01", "w": 1150, "h": 359, "aspect": 3.2 } ] }
+    "screens": [ { "name": "CENTER_SCREEN", "w": 1920, "h": 960, "aspect": 2 } ] }
   ```
 
 Point a render/playback pipeline at the sidecar to build each screen's media at

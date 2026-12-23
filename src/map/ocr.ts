@@ -13,8 +13,8 @@ export function normalize(s: string): string {
 /**
  * Greedily pair names to labelled candidates, ONE-TO-ONE, preferring exact
  * (normalised) name equality before any fuzzy match. This stops near-miss names
- * (e.g. PILLAR_SCREEN vs WALL_SCREEN_05) from stealing each other's slot, while
- * still tolerating minor variants (WALL_SCREEN_1 ↔ WALL_SCREEN_01). Unmatched
+ * (e.g. LEFT_SCREEN vs RIGHT_SCREEN) from stealing each other's slot, while
+ * still tolerating minor variants (SIDE_SCREEN_1 ↔ SIDE_SCREEN_01). Unmatched
  * names are simply left out. Returns name -> candidate id.
  */
 export function matchNamesToLabels(

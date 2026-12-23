@@ -44,7 +44,7 @@ UV Studio then asks which objects are **screens**:
 
 - It **auto-detects** likely screens by name — anything containing `screen`,
   `led`, `display`, `ribbon`, `board`, `jumbotron`, `video wall`, or `monitor`
-  — and pre-checks them; see the green **screen** tags. A **textured** tag
+  — and pre-checks them; see the **screen** tags. A green **textured** tag
   means that object already carries a texture in the file.
 - **Different naming convention?** Add your own words in the dialog's
   **Auto-detect screens named like** field (comma-separated) — detection
@@ -55,7 +55,7 @@ UV Studio then asks which objects are **screens**:
   so you keep your spatial context.
 - **Busy scene?** Use the **Filter** box to search by name — or click a
   **Shared** chip (the words that recur across your object names, like
-  `SCREEN` or `Outside`, each with a count) to filter by it in one click. Tick
+  `SCREEN` or `Truss`, each with a count) to filter by it in one click. Tick
   individual rows, or **Select all / Clear all**. The `… v` on the right is
   each object's vertex count, handy for spotting heavy meshes. Editing keywords
   never discards a box you ticked or cleared by hand.
@@ -113,8 +113,8 @@ screen from the panel any time.)
 Once loaded, the screen fills with a **2D map view** and a floating **3D view**,
 with the **Screens panel** on the right.
 
-- **2D map** — the flat artwork with each screen's slice outlined, plus a pixel
-  ruler (e.g. `2048px × 1408px`). This is where you nudge a screen's placement.
+- **2D map** — the flat artwork, with the selected screen's slice highlighted on
+  it. This is where you nudge a screen's placement.
 - **3D view** — your venue in space, screens lit with their content, reference
   geometry dimmed around them. Orbit to check coverage from the audience's seats.
 - **Swap / dock / float** — the three icons on the secondary view's title bar:
@@ -143,7 +143,7 @@ Each row shows, at a glance:
   slice of the artwork the screen samples — not the whole PSD);
 - the **identity dot** + **name**;
 - a **status** — `Mapped` (green) once it's fitted, `Not mapped`, or `No image`;
-- the detected **resolution** (e.g. `2048×1408`).
+- the detected **resolution** (e.g. `1920×960`).
 
 **Select a screen** (click it here or in the 3D view) to expand its controls:
 

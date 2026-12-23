@@ -95,9 +95,10 @@ export default function App() {
     void restoreLink()
   }, [])
 
-  // DEV-ONLY docs tooling: `?shot=import|wizard|zyn[&view=3d]` auto-loads the
-  // sample scene (public/zyn-test.glb + the three ZYN PSDs) so scripts/capture-
-  // docs.mjs (`npm run docs:shots`) gets reproducible states to screenshot.
+  // DEV-ONLY docs tooling: `?shot=import|wizard|stage[&view=3d][&cam=…]` auto-loads
+  // the sample stage (built by `npm run docs:scene`, see scripts/docs-scene/) so
+  // scripts/capture-docs.mjs (`npm run docs:shots`) gets reproducible states to
+  // screenshot. `cam` is where the 3D camera stands and looks: x,y,z,x,y,z.
   // `prefs-desktop` is handled entirely by the isDesktop() override in
   // src/bridge/link.ts. Stripped from production builds. See docs/GUIDE.md.
   useEffect(() => {
@@ -109,19 +110,18 @@ export default function App() {
       const im = await import('../ui/importMap')
       const ff = async (u: string, n: string, t: string) =>
         new File([await (await fetch(u)).arrayBuffer()], n, { type: t })
-      const model = await ff('/zyn-test.glb', 'ZYN.glb', 'model/gltf-binary')
-      const psds = await Promise.all([
-        ff('/FLOOR_SCREEN.psd', 'FLOOR_SCREEN.psd', 'image/vnd.adobe.photoshop'),
-        ff('/PILLAR_SCREEN.psd', 'PILLAR_SCREEN.psd', 'image/vnd.adobe.photoshop'),
-        ff('/WALL_SCREEN.psd', 'WALL_SCREEN.psd', 'image/vnd.adobe.photoshop'),
-      ])
-      await im.importModelFile(model, null, psds)
+      // served straight from the project folder by the dev server, never built in
+      const model = await ff('/scripts/docs-scene/out/stage.glb', 'Stage.glb', 'model/gltf-binary')
+      const map = await ff('/scripts/docs-scene/out/stage.psd', 'Stage_Map.psd', 'image/vnd.adobe.photoshop')
+      await im.importModelFile(model, null, [map])
       if (shot === 'import') {
         document.title = 'SHOT-READY' // hold at the Choose-screens dialog
         return
       }
       const s = useStore.getState()
       s.confirmImport((s.pendingImport?.objects ?? []).filter((o) => /SCREEN/i.test(o.name)).map((o) => o.name))
+      const cam = params.get('cam')?.split(',').map(Number)
+      if (cam?.length === 6) live.cam3d = { pos: [cam[0], cam[1], cam[2]], tgt: [cam[3], cam[4], cam[5]] }
       // PSD parsing is async — wait for the wizard to actually open
       for (let i = 0; i < 100 && !useStore.getState().pendingLink; i++)
         await new Promise((r) => setTimeout(r, 150))
